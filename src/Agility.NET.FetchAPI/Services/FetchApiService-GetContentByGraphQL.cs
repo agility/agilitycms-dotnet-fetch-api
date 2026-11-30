@@ -27,7 +27,7 @@ namespace Agility.NET.FetchAPI.Services
 				throw new ApplicationException("Query is required for GraphQL");
 			}
 
-			GraphQLHttpRequestWithHeadersSupport req = new GraphQLHttpRequestWithHeadersSupport(query, apiKey)
+			GraphQLHttpRequestWithHeadersSupport req = new GraphQLHttpRequestWithHeadersSupport(query, apiKey, _source)
 			{
 				Query = query
 			};
