@@ -4,6 +4,8 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.3.0-beta.1] - 2026-11-30
+
 ### Added
 
 - `AppSettings.Source`: names the app making the requests (such as `prod-website`). When set, every request, GraphQL
