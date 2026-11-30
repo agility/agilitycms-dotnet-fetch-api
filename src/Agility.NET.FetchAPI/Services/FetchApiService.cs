@@ -11,6 +11,7 @@ using Agility.NET.FetchAPI.Models.Data;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using GraphQL.Client.Http;
 using GraphQL.Client.Serializer.Newtonsoft;
 using Agility.NET.FetchAPI.Util;
@@ -35,11 +36,30 @@ namespace Agility.NET.FetchAPI.Services
 		/// <summary>This SDK's name and version, sent as X-Agility-SDK (and in the User-Agent) so the API can recognise it.</summary>
 		internal static readonly string SdkProduct = $"agility-fetch-sdk-dotnet/{ReadSdkVersion()}";
 
+		/// <summary>The request header that carries <see cref="AppSettings.Source"/>.</summary>
+		public const string SourceHeader = "Agility-Source";
+
+		private static readonly Regex SourcePattern = new Regex(@"^[A-Za-z0-9 _.:/-]{0,64}\z", RegexOptions.CultureInvariant);
+
+		/// <summary>True when <paramref name="source"/> can be sent as the source: at most 64 letters, digits, spaces and <c>_ . : / -</c>.</summary>
+		public static bool IsValidSource(string source) => source != null && SourcePattern.IsMatch(source);
+
+		/// <summary>The source to send, or null for none. Checked once, in the constructor.</summary>
+		private readonly string _source;
+
 
 		public FetchApiService(HttpClient client, IOptions<AppSettings> appSettings)
 		{
 			_httpClient = client;
 			_appSettings = appSettings.Value;
+			if (!string.IsNullOrEmpty(_appSettings.Source))
+			{
+				if (!IsValidSource(_appSettings.Source))
+				{
+					throw new ArgumentException("AppSettings.Source must be at most 64 characters of letters, digits, spaces and _ . : / -, i.e. \"prod-website\".", nameof(appSettings));
+				}
+				_source = _appSettings.Source;
+			}
 			_httpClient.DefaultRequestHeaders.Add("accept", "application/json");
 			_httpClient.DefaultRequestHeaders.TryAddWithoutValidation("X-Agility-SDK", SdkProduct);
 			_httpClient.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", SdkProduct);
@@ -95,6 +115,7 @@ namespace Agility.NET.FetchAPI.Services
 
 			var apiKey = isPreview ? _appSettings.PreviewAPIKey : _appSettings.FetchAPIKey;
 			msg.Headers.Add("APIKey", apiKey);
+			if (_source != null) msg.Headers.TryAddWithoutValidation(SourceHeader, _source);
 
 
 			return msg;

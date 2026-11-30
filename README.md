@@ -96,8 +96,15 @@ public class AppSettings
     public string Locales { get; set; }           // Supported locales (e.g., "en-us")
     public string ChannelName { get; set; }       // Default channel name
     public int CacheInMinutes { get; set; }       // Cache duration in minutes
+    public string Source { get; set; }            // Optional: names this app, sent as the Agility-Source header
 }
 ```
+
+`Source` names the app making the requests (`"prod-website"`, `"staging-website"`, `"nightly-build"`), so API usage
+can be reported by where it comes from. It is sent on every request, GraphQL included, as the `Agility-Source` header.
+It must be at most 64 characters of letters, digits, spaces and `_ . : / -`; anything else makes `FetchApiService`
+throw an `ArgumentException` when it is created. Null or empty sends no header. It is a label, not a credential, and
+doesn't change what the API returns or how responses are cached.
 
 ## Regional Support
 
@@ -284,7 +291,7 @@ always queried `en-us`.
 ## Requests
 
 Every request sends `X-Agility-SDK: agility-fetch-sdk-dotnet/<version>` (also used as the User-Agent), so the API
-can tell SDK traffic apart. A non-200 response throws an `ApplicationException` (wrapped in
+can tell SDK traffic apart, plus `Agility-Source` when `AppSettings.Source` is set. A non-200 response throws an `ApplicationException` (wrapped in
 `AgilityResponseException`) whose message starts `HttpException: {status} - {reason}` and includes the API's response.
 
 ## CI/CD

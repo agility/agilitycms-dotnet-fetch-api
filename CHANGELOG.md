@@ -2,6 +2,17 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+## [3.3.0-beta.1] - 2026-11-30
+
+### Added
+
+- `AppSettings.Source`: names the app making the requests (such as `prod-website`). When set, every request, GraphQL
+  included, sends it as the `Agility-Source` header. It must be at most 64 characters of letters, digits, spaces and
+  `_ . : / -`; an invalid value makes the `FetchApiService` constructor throw an `ArgumentException`. Null or empty
+  sends no header, as before. `FetchApiService.IsValidSource` and `FetchApiService.SourceHeader` are public.
+
 ## [3.2.0] - 2026-11-10
 
 First published as `3.2.0-beta.1` (2026-11-09); unchanged since.
